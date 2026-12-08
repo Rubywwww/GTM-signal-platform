@@ -58,6 +58,17 @@ flowchart LR
 - **Market**: regulation, surveys and trends, by priority
 - **Insights**: Opportunity, Threat or Watch, with next steps for Sales and Marketing
 
+## How it updates
+
+It is not a real-time tool. A scheduled task runs once a week:
+
+1. Claude collects new account signals, market signals and competitor moves.
+2. It pulls the latest engagement from HubSpot.
+3. It rescores every account and refreshes the insights.
+4. It posts the weekly digest to Slack.
+
+Between runs the platform shows last week's picture. Scores still age day by day, because decay is calculated from each signal's date.
+
 ## The weekly Slack digest
 
 Every week the platform summarises itself into four sections:

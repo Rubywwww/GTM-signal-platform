@@ -354,6 +354,7 @@ function vHow(){
     '<dt>Decay</dt><dd>Points fade with age: full for 7 days, 75% to 30 days, 50% to 90 days, 25% to 180 days, then zero. CRM engagement expires after 90 days.</dd>'+
     '<dt>No stacking</dt><dd>Only the top 2 signals of each type count, so one noisy account cannot run away with the list.</dd>'+
     '<dt>Market cap</dt><dd>Market context adds at most 3 points. It nudges, it never decides.</dd>'+
+    '<dt>Updates</dt><dd>Not real-time. A scheduled task runs weekly: it collects new signals, pulls engagement from HubSpot, rescores every account, refreshes insights and posts the Slack digest.</dd>'+
     '<dt>Tiers</dt><dd>Each list has its own thresholds. A fresh trigger in the last 7 days moves an account straight to Act now.</dd>'+
   '</dl></section>'+
   '<section class="panel c6"><h2>Tier thresholds</h2><table><thead><tr><th>List</th><th>Act now</th><th>Nurture</th><th>Watch</th></tr></thead><tbody>'+
@@ -369,7 +370,7 @@ function flowSvg(){
    box(10,10,230,86,'Account signals',['Hiring, leadership changes,','launches, incidents, funding'],'var(--acc)')+
    box(10,107,230,86,'CRM engagement',['Replies, visits, active','contacts (from HubSpot)'],'var(--eng)')+
    box(10,204,230,86,'Market context',['Regulation, surveys,','trend clusters'],'var(--mkt)')+
-   box(320,90,220,120,'Scoring engine',['Weights x decay','Top 2 per type','Market capped at 3','Fresh trigger rule'])+
+   box(320,90,220,120,'Scoring engine',['Runs weekly on a schedule','Weights x decay','Top 2 per type','Market capped at 3'])+
    box(620,30,200,100,'Ranked accounts',['Act now, Nurture, Watch','per list, with reasons'])+
    box(620,170,200,100,'Insights',['Opportunity, Threat, Watch','next steps for Sales','and Marketing'])+
    box(890,30,200,100,'Signal Platform',['Live view for anyone','who wants detail'])+

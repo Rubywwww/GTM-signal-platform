@@ -1,4 +1,4 @@
-# Signal Platform
+# GTM Signal Platform
 
 Finds the accounts that are warming up, explains why, and tells Sales and Marketing what to do next.
 

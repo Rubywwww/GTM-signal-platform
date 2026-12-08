@@ -69,10 +69,18 @@ Every week the platform summarises itself into four sections:
 
 The demo has a "Weekly Slack digest" tab that builds this from the data, with a button to copy it as Slack text.
 
-## Results
+## Expected outcomes
 
-<!-- Fill in with real outcomes, e.g. accounts surfaced, meetings booked, time saved -->
-- ...
+The platform has only just gone live, so there are no hard results yet. This is what it is built to deliver:
+
+- **Timely news.** Market and account signals arrive while they are still fresh, not weeks later.
+- **Clear priorities.** Every account has a score and a tier, so Sales knows who to call this week and who to keep warm.
+- **Context for every call.** Each account shows its latest moves and why its score changed, so outreach starts from something real.
+- **A plan for the approach.** Insights come with a next step for Sales and one for Marketing, so a signal turns into an action.
+- **Less manual research.** The team stops trawling news, LinkedIn and the CRM by hand.
+- **Marketing and Sales on the same page.** One weekly digest gives both teams the same view of what matters.
+- **Early warning on competitors.** Rival pilots and wins show up before they lock an account in.
+- **New areas spotted early.** The heatmap shows where demand is building, including outside the current target lists.
 
 ## Tools
 

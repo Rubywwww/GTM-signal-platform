@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Platform demo</title>
+<style>
+:root{
+  --bg:#fbfaf7;--panel:#ffffff;--fg:#1d1d1b;--body:#45443f;--quiet:#7a786f;--line:#e6e3da;--soft:#f2efe7;
+  --acc:#2f5bd3;--acc-soft:#e7edfc;--eng:#8a5cd1;--eng-soft:#f0e9fb;--mkt:#c98a1b;--mkt-soft:#fbf1dc;
+  --act:#c23b2e;--act-soft:#fbe6e3;--nur:#2f7d5b;--nur-soft:#e2f2ea;--wat:#7a786f;--wat-soft:#efede7;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151513;--panel:#1e1e1b;--fg:#f2f0ea;--body:#cfccc2;--quiet:#96938a;--line:#33322d;--soft:#262622;
+  --acc:#7d9cf0;--acc-soft:#22294a;--eng:#b394ea;--eng-soft:#2e2540;--mkt:#e3b04f;--mkt-soft:#3a2f17;
+  --act:#f0786b;--act-soft:#45201c;--nur:#6cc59b;--nur-soft:#1b3a2c;--wat:#a9a69c;--wat-soft:#2b2a26;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:19px}
+h3{margin:0;font-size:15px}
+.sub{color:var(--quiet);margin:4px 0 0}
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--mkt-soft);color:var(--fg);border:1px solid var(--line)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.tabs button{border:0;background:none;padding:10px 14px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--fg)}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:20px}
+.timebar input{flex:1;min-width:180px;accent-color:var(--acc)}
+.timebar .lbl{font-size:13px;color:var(--quiet)}
+.timebar b{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+@media(max-width:900px){.c4,.c5,.c6,.c7,.c8{grid-column:1/-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.kpi .n{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--quiet)}
+.pill{display:inline-block;align-self:flex-start;height:fit-content;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t-act{background:var(--act-soft);color:var(--act)}.t-nur{background:var(--nur-soft);color:var(--nur)}.t-wat{background:var(--wat-soft);color:var(--wat)}
+.f-account{background:var(--acc-soft);color:var(--acc)}.f-engagement{background:var(--eng-soft);color:var(--eng)}.f-market{background:var(--mkt-soft);color:var(--mkt)}
+.s-Opportunity{background:var(--nur-soft);color:var(--nur)}.s-Threat{background:var(--act-soft);color:var(--act)}.s-Watch{background:var(--wat-soft);color:var(--wat)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--body)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.k-a{background:var(--acc)}.k-e{background:var(--eng)}.k-m{background:var(--mkt)}
+.bar{display:flex;gap:2px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bar span{display:block;height:100%}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:7px 0}
+.list .li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list .li:last-child{border-bottom:0}
+.muted{color:var(--quiet)}.small{font-size:13px}.xs{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.up{color:var(--nur);font-weight:600}.down{color:var(--act);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel);margin-bottom:14px}
+.seg button{border:0;border-radius:7px;padding:7px 14px;background:none;color:var(--body)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn.sec{background:none;color:var(--fg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:17px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.step{background:var(--soft);border-radius:10px;padding:12px}
+.step b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);margin-bottom:4px}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--body)}
+.slack{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:760px}
+.slack .hd{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.slack .av{width:36px;height:36px;border-radius:8px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.slack .bd{padding:14px 18px 18px 64px}
+.slack .bd h4{margin:16px 0 6px;font-size:15px}
+.slack .bd h4:first-child{margin-top:0}
+.slack ul{margin:0;padding-left:18px}
+.slack li{margin:3px 0}
+.flow{width:100%;height:auto}
+.flow text{fill:var(--fg);font-size:13px}
+.flow .q{fill:var(--quiet);font-size:11.5px}
+.flow rect.box{fill:var(--panel);stroke:var(--line)}
+.flow path{stroke:var(--quiet);fill:none;stroke-width:1.5}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px}
+.dl dt{color:var(--quiet)}.dl dd{margin:0}
+.back{display:inline-block;margin-bottom:12px}
+.big{font-size:44px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.sb{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.sb .p b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+footer{margin-top:40px;color:var(--quiet);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Signal Platform</h1>
+      <p class="sub">Finds the accounts that are warming up, explains why, and tells Sales and Marketing what to do next.</p>
+    </div>
+    <span class="badge">Demo: every company, person and signal here is fictional</span>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+
+  <div class="timebar">
+    <span class="lbl">Time travel: view the platform as it looked</span>
+    <input type="range" id="asof" min="0" max="60" step="1" value="0" aria-label="Days ago">
+    <span><b id="asofLbl">today</b></span>
+  </div>
+
+  <main id="view"></main>
+
+  <footer>Built as a portfolio demo. The scoring logic mirrors a real internal tool; the weights are rounded examples and the data is made up.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- rules (rounded example values) ---------- */
+var CODES = {
+  A:{fam:'account',w:5,name:'Joined a regulator AI testing cohort',trig:1},
+  B:{fam:'account',w:5,name:'New AI or data leader',trig:1},
+  C:{fam:'account',w:5,name:'Public AI failure or rollback',trig:1},
+  D:{fam:'account',w:4,name:'Customer-facing AI launch',trig:1},
+  E:{fam:'account',w:4,name:'AI risk or governance hiring',trig:1},
+  F:{fam:'account',w:3,name:'Speaking publicly on AI'},
+  G:{fam:'account',w:2,name:'Funding round'},
+  H:{fam:'account',w:2,name:'Rival AI vendor in place'},
+  S1:{fam:'engagement',w:5,name:'Qualified contact active in CRM',trig:1},
+  S2:{fam:'engagement',w:3,name:'Logged reply'},
+  S3:{fam:'engagement',w:3,name:'Webinar, event or website visit'},
+  S4:{fam:'engagement',w:1,name:'Relevant persona on file'},
+  S5:{fam:'engagement',w:3,name:'Past engagement'},
+  M1:{fam:'market',w:2,name:'Regulation or guidance'},
+  M2:{fam:'market',w:1,name:'Survey or statistic'},
+  M3:{fam:'market',w:1,name:'Trend cluster'}
+};
+var DECAY = [[7,1,'Fresh'],[30,.75,'Recent'],[90,.5,'Fading'],[180,.25,'Old']];
+var RULES = {maxPerType:2, marketCap:3, crmDays:90, freshDays:7};
+var LISTS = ['Fintech','Banks','Insurers','Audit'];
+var TIERS = {Fintech:[10,5],Banks:[14,7],Insurers:[14,7],Audit:[10,5]};
+var FAMS = {account:'Account signal',engagement:'CRM engagement',market:'Market context'};
+
+/* ---------- fictional data ---------- */
+var ACCOUNTS = [
+  {id:'nw',name:'Northwind Pay',list:'Fintech'},
+  {id:'ll',name:'Lumen Lending',list:'Fintech'},
+  {id:'kw',name:'Kestrel Wallet',list:'Fintech'},
+  {id:'bw',name:'Brightwater Bank',list:'Banks'},
+  {id:'cb',name:'Carrow Building Society',list:'Banks'},
+  {id:'mt',name:'Meridian Trust Bank',list:'Banks'},
+  {id:'hi',name:'Harbourline Insurance',list:'Insurers'},
+  {id:'fm',name:'Fellgate Mutual',list:'Insurers'},
+  {id:'or',name:'Oakridge Re',list:'Insurers'},
+  {id:'qa',name:'Quillstone Audit',list:'Audit'},
+  {id:'hb',name:'Hartley Byrne LLP',list:'Audit'},
+  {id:'pv',name:'Penrose & Vale',list:'Audit'}
+];
+/* ago = days before today the signal happened */
+var SIGNALS = [
+  ['nw','B',3,'Hired a new Head of AI from a large bank'],
+  ['nw','E',12,'Posted two AI risk analyst roles'],
+  ['nw','S3',5,'Three people attended the AI governance webinar'],
+  ['nw','S1',2,'Head of Compliance clicked through the report email'],
+  ['ll','G',20,'Raised a Series B to expand AI underwriting'],
+  ['ll','D',45,'Launched an AI credit assistant for customers'],
+  ['ll','S4',60,'Head of Data on file'],
+  ['kw','F',25,'CTO speaking on agentic AI at a fintech summit'],
+  ['kw','H',70,'Uses a rival guardrails vendor'],
+  ['kw','S5',80,'Attended an event last year'],
+  ['bw','A',6,'Joined the regulator AI live testing cohort'],
+  ['bw','C',15,'Paused a chatbot after wrong answers spread online'],
+  ['bw','S2',9,'Replied to outreach and asked for a demo'],
+  ['bw','S1',9,'Chief Risk Officer engaged with three emails'],
+  ['cb','E',33,'Hiring a Head of Model Risk'],
+  ['cb','S3',40,'Visited the pricing page twice'],
+  ['cb','S2',3,'Head of Model Risk replied to the guidance summary'],
+  ['cb','S3',6,'Two people registered for the webinar'],
+  ['hi','S3',3,'Claims lead downloaded the AI accuracy report'],
+  ['mt','D',2,'Announced an AI mortgage adviser'],
+  ['mt','F',18,'Speaking on AI accuracy at a banking forum'],
+  ['mt','S3',22,'Registered for the webinar'],
+  ['hi','B',50,'Appointed a new Chief Data Officer'],
+  ['hi','S2',14,'Replied: not now, revisit next quarter'],
+  ['hi','H',30,'Piloting a rival vendor'],
+  ['fm','C',4,'Claims AI error reported in the trade press'],
+  ['fm','S4',100,'Head of Claims on file'],
+  ['or','G',120,'Closed a funding round'],
+  ['or','S5',150,'Downloaded a report last year'],
+  ['qa','E',8,'Hiring an AI audit lead'],
+  ['qa','S1',4,'Audit partner downloaded the filing errors guide'],
+  ['qa','S3',6,'Attended a partner roundtable'],
+  ['hb','F',35,'Partner quoted in the press on AI in audit'],
+  ['hb','S3',60,'Visited the product page'],
+  ['pv','D',70,'Rolled out an internal AI review tool'],
+  ['pv','S2',28,'Replied to the direct mail campaign']
+].map(function(r,i){return {id:'s'+i,acc:r[0],code:r[1],ago:r[2],text:r[3]};});
+
+var MARKET = [
+  {id:'m1',code:'M1',ago:10,title:'Regulator publishes AI accountability guidance for financial firms',lists:['Banks','Insurers','Fintech']},
+  {id:'m2',code:'M2',ago:20,title:'Survey: 6 in 10 finance leaders do not fully trust AI outputs',lists:['Fintech','Banks','Insurers','Audit']},
+  {id:'m3',code:'M3',ago:5,title:'Agentic AI pilots move into claims and customer onboarding',lists:['Fintech','Insurers']},
+  {id:'m4',code:'M1',ago:40,title:'Audit regulator consults on AI use in audits',lists:['Audit']},
+  {id:'m5',code:'M2',ago:2,title:'Industry report links AI errors to rising complaints',lists:['Banks','Fintech']}
+];
+
+var INSIGHTS = [
+  {id:'i1',ago:3,stance:'Opportunity',type:'Account trend',title:'Banks are moving after public AI mistakes',accounts:['bw','mt','fm'],
+   why:'Teams that have just been burned by an AI error are ready to talk about accuracy and audit trails.',
+   sales:'Lead with the incident angle. Offer a short accuracy review call.',
+   marketing:'Turn the complaints report into a one-page brief for risk teams.'},
+  {id:'i2',ago:9,stance:'Opportunity',type:'Market',title:'New AI accountability guidance has landed',accounts:['nw','bw','hi'],
+   why:'Compliance owners need proof their AI is explainable before the guidance takes effect.',
+   sales:'Send a guidance summary to the sign-off owner at every Act now account.',
+   marketing:'Run a webinar on what the guidance means in practice.'},
+  {id:'i3',ago:14,stance:'Threat',type:'Competitors',title:'Rival vendor pilots are spreading in insurance',accounts:['hi','kw'],
+   why:'Pilots tend to lock in for a year. Reach the sign-off owner before renewal.',
+   sales:'Map the buying group at Harbourline and ask how the pilot is going.',
+   marketing:'Publish a checklist for evaluating guardrail vendors.'},
+  {id:'i4',ago:5,stance:'Watch',type:'New area',title:'Agentic AI is moving into claims',accounts:[],
+   why:'Early signal. Not enough buyers yet to act on, but worth tracking.',
+   sales:'',
+   marketing:'Test one LinkedIn post on agentic claims risk and watch engagement.'}
+];
+
+/* ---------- helpers ---------- */
+var state = {view:'how',list:'Fintech',acc:null,asOf:0};
+var MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function dateOf(ago){var d=new Date();d.setDate(d.getDate()-ago);return d.getDate()+' '+MS[d.getMonth()];}
+function n1(x){return (Math.round(x*10)/10).toFixed(1);}
+function signed(x){return Math.abs(x)<.05?'0.0':(x>0?'+':'-')+n1(Math.abs(x));}
+function accById(id){return ACCOUNTS.filter(function(a){return a.id===id;})[0];}
+function bracket(age){for(var i=0;i<DECAY.length;i++)if(age<=DECAY[i][0])return DECAY[i];return [Infinity,0,'Expired'];}
+function tierCls(t){return t==='Act now'?'t-act':t==='Nurture'?'t-nur':'t-wat';}
+function pill(t){return '<span class="pill '+tierCls(t)+'">'+esc(t)+'</span>';}
+function famPill(code){var f=CODES[code].fam;return '<span class="pill f-'+f+'" title="'+esc(CODES[code].name)+'">'+esc(code)+'</span>';}
+
+/* ---------- scoring ---------- */
+function sigPoints(s,asOf){
+  var age=s.ago-asOf; if(age<0)return null;
+  var c=CODES[s.code]; var b=bracket(age);
+  if(c.fam==='engagement'&&age>RULES.crmDays)return {p:0,label:'Expired',age:age};
+  return {p:c.w*b[1],label:b[2],age:age};
+}
+function score(acc,asOf){
+  var byCode={},a=0,e=0,m=0,fresh=false,counted={};
+  SIGNALS.forEach(function(s){
+    if(s.acc!==acc.id)return; var r=sigPoints(s,asOf); if(!r)return;
+    (byCode[s.code]=byCode[s.code]||[]).push({s:s,p:r.p});
+    if(CODES[s.code].trig&&r.age<=RULES.freshDays)fresh=true;
+  });
+  Object.keys(byCode).forEach(function(c){
+    byCode[c].sort(function(x,y){return y.p-x.p;}).slice(0,RULES.maxPerType).forEach(function(x){
+      counted[x.s.id]=1; if(CODES[c].fam==='engagement')e+=x.p; else a+=x.p;});
+  });
+  MARKET.forEach(function(x){var age=x.ago-asOf; if(age<0||x.lists.indexOf(acc.list)<0)return; m+=CODES[x.code].w*bracket(age)[1];});
+  m=Math.min(RULES.marketCap,m);
+  var total=a+e+m, th=TIERS[acc.list];
+  var tier=(fresh||total>=th[0])?'Act now':total>=th[1]?'Nurture':'Watch';
+  return {a:a,e:e,m:m,total:total,tier:tier,fresh:fresh,counted:counted};
+}
+function computeAll(asOf){
+  return ACCOUNTS.map(function(acc){
+    var now=score(acc,asOf), before=score(acc,asOf+7);
+    return {acc:acc,s:now,change:now.total-before.total,tierBefore:before.tier};
+  });
+}
+function topSignal(accId,asOf){
+  var best=null;
+  SIGNALS.forEach(function(s){if(s.acc!==accId)return;var r=sigPoints(s,asOf);if(!r||r.p<=0)return;if(!best||r.age<best.r.age)best={s:s,r:r};});
+  return best?best.s:null;
+}
+
+/* ---------- views ---------- */
+var VIEWS=[['how','How it works'],['dashboard','Dashboard'],['rankings','Rankings'],['market','Market'],['insights','Insights'],['slack','Weekly Slack digest']];
+
+function vHow(){
+  var rules=Object.keys(CODES).map(function(k){var c=CODES[k];return '<tr><td>'+famPill(k)+'</td><td>'+esc(c.name)+'</td><td class="small muted">'+esc(FAMS[c.fam])+'</td><td class="num">'+c.w+'</td><td>'+(c.trig?'Yes':'')+'</td></tr>';}).join('');
+  return '<div class="grid">'+
+  '<section class="panel c12"><h2>The flow</h2>'+flowSvg()+'</section>'+
+  '<section class="panel c6"><h2>How a score is built</h2><dl class="dl">'+
+    '<dt>Three families</dt><dd>Account signals (what the company is doing), CRM engagement (how they interact with us) and market context (what is happening around them).</dd>'+
+    '<dt>Weights</dt><dd>Each signal type has a weight. Strong buying moments, like a new AI leader, weigh most.</dd>'+
+    '<dt>Decay</dt><dd>Points fade with age: full for 7 days, 75% to 30 days, 50% to 90 days, 25% to 180 days, then zero. CRM engagement expires after 90 days.</dd>'+
+    '<dt>No stacking</dt><dd>Only the top 2 signals of each type count, so one noisy account cannot run away with the list.</dd>'+
+    '<dt>Market cap</dt><dd>Market context adds at most 3 points. It nudges, it never decides.</dd>'+
+    '<dt>Tiers</dt><dd>Each list has its own thresholds. A fresh trigger in the last 7 days moves an account straight to Act now.</dd>'+
+  '</dl></section>'+
+  '<section class="panel c6"><h2>Tier thresholds</h2><table><thead><tr><th>List</th><th>Act now</th><th>Nurture</th><th>Watch</th></tr></thead><tbody>'+
+    LISTS.map(function(l){return '<tr><td>'+l+'</td><td class="num">'+TIERS[l][0]+'+</td><td class="num">'+TIERS[l][1]+' to '+(TIERS[l][0]-0.1)+'</td><td class="num">Below '+TIERS[l][1]+'</td></tr>';}).join('')+
+  '</tbody></table><p class="note" style="margin-top:14px">Try the time travel slider above. Scores drop as signals age, and accounts slip from Act now to Nurture when nothing new happens.</p></section>'+
+  '<section class="c12"><h2>Signal types</h2><div class="tw"><table><thead><tr><th>Code</th><th>Signal</th><th>Family</th><th>Weight</th><th>Fresh trigger</th></tr></thead><tbody>'+rules+'</tbody></table></div></section>'+
+  '</div>';
+}
+function flowSvg(){
+  function box(x,y,w,h,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+24)+'" font-weight="600">'+t+'</text>'+(q||[]).map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+44+i*17)+'">'+l+'</text>';}).join('');}
+  return '<svg class="flow" viewBox="0 0 1100 300" role="img" aria-label="Signals from three families feed the scoring engine, which sets a tier per account and produces insights, shown in the platform and posted weekly to Slack">'+
+   '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
+   box(10,10,230,86,'Account signals',['Hiring, leadership changes,','launches, incidents, funding'],'var(--acc)')+
+   box(10,107,230,86,'CRM engagement',['Replies, visits, active','contacts (from HubSpot)'],'var(--eng)')+
+   box(10,204,230,86,'Market context',['Regulation, surveys,','trend clusters'],'var(--mkt)')+
+   box(320,90,220,120,'Scoring engine',['Weights x decay','Top 2 per type','Market capped at 3','Fresh trigger rule'])+
+   box(620,30,200,100,'Ranked accounts',['Act now, Nurture, Watch','per list, with reasons'])+
+   box(620,170,200,100,'Insights',['Opportunity, Threat, Watch','next steps for Sales','and Marketing'])+
+   box(890,30,200,100,'Signal Platform',['Live view for anyone','who wants detail'])+
+   box(890,170,200,100,'Weekly Slack digest',['Trends, hot accounts,','risers, next steps'])+
+   '<path d="M240 53 C280 53 280 130 318 135" marker-end="url(#ar)"/><path d="M240 150 L318 150" marker-end="url(#ar)"/><path d="M240 247 C280 247 280 170 318 165" marker-end="url(#ar)"/>'+
+   '<path d="M540 130 C580 130 580 80 618 80" marker-end="url(#ar)"/><path d="M540 170 C580 170 580 220 618 220" marker-end="url(#ar)"/>'+
+   '<path d="M820 80 L888 80" marker-end="url(#ar)"/><path d="M820 220 L888 220" marker-end="url(#ar)"/><path d="M820 95 C855 95 855 205 888 205" marker-end="url(#ar)"/>'+
+  '</svg>';
+}
+
+function vDashboard(C){
+  var act=C.filter(function(r){return r.s.tier==='Act now';}).length;
+  var newSig=SIGNALS.filter(function(s){var a=s.ago-state.asOf;return a>=0&&a<=7&&CODES[s.code].fam==='account';}).length;
+  var newMkt=MARKET.filter(function(m){var a=m.ago-state.asOf;return a>=0&&a<=7;}).length;
+  var kp='<div class="kpis">'+
+    '<div class="kpi"><div class="n">'+act+'</div><div class="l">Accounts to act on now</div></div>'+
+    '<div class="kpi"><div class="n">'+newSig+'</div><div class="l">New account signals this week</div></div>'+
+    '<div class="kpi"><div class="n">'+newMkt+'</div><div class="l">New market signals this week</div></div>'+
+    '<div class="kpi"><div class="n">'+ACCOUNTS.length+'</div><div class="l">Accounts tracked</div></div></div>';
+  var top=C.slice().sort(function(x,y){return y.s.total-x.s.total;}).slice(0,7);
+  var max=Math.max.apply(null,top.map(function(r){return r.s.total;}).concat([1]));
+  var drv='<section class="panel c7"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h2 style="margin:0">What drives the top scores</h2><div class="legend"><span><i class="k-a"></i>Account</span><span><i class="k-e"></i>Engagement</span><span><i class="k-m"></i>Market</span></div></div><div class="rows">'+
+    top.map(function(r){return '<div class="row"><a href="#" data-acc="'+r.acc.id+'" class="small">'+esc(r.acc.name)+'</a>'+barHtml(r.s,max)+'<span class="num small" style="text-align:right">'+n1(r.s.total)+'</span></div>';}).join('')+'</div></section>';
+  var moves=C.filter(function(r){return Math.abs(r.change)>.05;}).sort(function(x,y){return Math.abs(y.change)-Math.abs(x.change);}).slice(0,6);
+  var mv='<section class="panel c5"><h2>Biggest moves this week</h2><div class="list">'+(moves.length?moves.map(function(r){return '<div class="li" style="grid-template-columns:minmax(0,1fr) auto 52px"><a href="#" data-acc="'+r.acc.id+'">'+esc(r.acc.name)+'</a>'+pill(r.s.tier)+'<span class="num '+(r.change>0?'up':'down')+'" style="text-align:right">'+signed(r.change)+'</span></div>';}).join(''):'<p class="muted small">No changes this week.</p>')+'</div></section>';
+  var feed=SIGNALS.filter(function(s){var a=s.ago-state.asOf;return a>=0&&a<=30;}).sort(function(x,y){return x.ago-y.ago;}).slice(0,7);
+  var fd='<section class="panel c7"><h2>Latest signals</h2><div class="list">'+feed.map(function(s){return '<div class="li"><span class="small muted num">'+dateOf(s.ago)+'</span><span><a href="#" data-acc="'+s.acc+'">'+esc(s.text)+'</a><br><span class="xs muted">'+esc(accById(s.acc).name)+'</span></span>'+famPill(s.code)+'</div>';}).join('')+'</div></section>';
+  var ins=INSIGHTS.filter(function(i){return i.ago>=state.asOf;}).slice(0,4);
+  var li='<section class="panel c5"><h2>Latest insights</h2><div class="list">'+ins.map(function(i){return '<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><a href="#" data-view="insights">'+esc(i.title)+'</a><span class="pill s-'+i.stance+'">'+i.stance+'</span></div>';}).join('')+'</div></section>';
+  return kp+'<div class="grid">'+drv+mv+fd+li+'</div>';
+}
+function barHtml(s,max){function seg(v,c){return v>0?'<span class="'+c+'" style="width:'+(v/max*100).toFixed(1)+'%"></span>':'';}return '<div class="bar" role="img" aria-label="Account '+n1(s.a)+', engagement '+n1(s.e)+', market '+n1(s.m)+'">'+seg(s.a,'k-a')+seg(s.e,'k-e')+seg(s.m,'k-m')+'</div>';}
+
+function vRankings(C){
+  var rows=C.filter(function(r){return r.acc.list===state.list;}).sort(function(x,y){return y.s.total-x.s.total;});
+  var max=Math.max.apply(null,rows.map(function(r){return r.s.total;}).concat([1]));
+  var seg='<div class="seg" role="group" aria-label="List">'+LISTS.map(function(l){return '<button data-list="'+l+'" aria-pressed="'+(state.list===l)+'">'+l+'</button>';}).join('')+'</div>';
+  return seg+'<div class="tw"><table><thead><tr><th>#</th><th>Account</th><th>Tier</th><th>Score</th><th style="min-width:160px">Breakdown</th><th>7 days</th><th>Latest reason</th></tr></thead><tbody>'+
+    rows.map(function(r,i){var t=topSignal(r.acc.id,state.asOf);return '<tr><td class="num muted">'+(i+1)+'</td><td><a href="#" data-acc="'+r.acc.id+'">'+esc(r.acc.name)+'</a></td><td>'+pill(r.s.tier)+(r.s.fresh?' <span class="xs muted">fresh</span>':'')+'</td><td class="num">'+n1(r.s.total)+'</td><td>'+barHtml(r.s,max)+'</td><td class="num '+(r.change>.05?'up':r.change<-.05?'down':'muted')+'">'+signed(r.change)+'</td><td class="small">'+(t?esc(t.text):'<span class="muted">No live signals</span>')+'</td></tr>';}).join('')+
+  '</tbody></table></div><p class="note" style="margin-top:14px">'+state.list+' thresholds: Act now at '+TIERS[state.list][0]+'+, Nurture at '+TIERS[state.list][1]+'+. Bars split each score into account, engagement and market points.</p>';
+}
+
+function vAccount(){
+  var acc=accById(state.acc); var s=score(acc,state.asOf); var th=TIERS[acc.list];
+  var sigs=SIGNALS.filter(function(x){return x.acc===acc.id;}).map(function(x){return {s:x,r:sigPoints(x,state.asOf)};}).filter(function(x){return x.r;}).sort(function(a,b){return a.r.age-b.r.age;});
+  var hist=[];for(var d=60;d>=0;d--)hist.push(score(acc,state.asOf+d).total);
+  var ins=INSIGHTS.filter(function(i){return i.accounts.indexOf(acc.id)>=0&&i.ago>=state.asOf;});
+  return '<a href="#" class="back" data-view="rankings">Back to rankings</a>'+
+  '<div class="grid">'+
+  '<section class="panel c7"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">'+esc(acc.name)+'</h2><span class="muted small">'+acc.list+' list</span></div>'+pill(s.tier)+'</div>'+
+   '<div class="sb" style="margin-top:18px"><div><div class="big">'+n1(s.total)+'</div><span class="xs muted">Total score</span></div>'+
+   '<div class="p"><b style="color:var(--acc)">'+n1(s.a)+'</b><span class="xs muted">Account</span></div><div class="p"><b style="color:var(--eng)">'+n1(s.e)+'</b><span class="xs muted">Engagement</span></div><div class="p"><b style="color:var(--mkt)">'+n1(s.m)+'</b><span class="xs muted">Market</span></div></div>'+
+   '<p class="small body" style="margin:14px 0 0">'+(s.fresh?'A fresh trigger in the last 7 days puts this account in Act now.':s.tier==='Act now'?'Score is above the Act now threshold of '+th[0]+'.':s.tier==='Nurture'?'Score is between '+th[1]+' and '+th[0]+'. Keep warm.':'Score is below '+th[1]+'. Watch for new signals.')+'</p></section>'+
+  '<section class="panel c5"><h2>Score over the last 60 days</h2>'+spark(hist,th)+'<p class="xs muted" style="margin:6px 0 0">Dashed lines show the Nurture and Act now thresholds.</p></section>'+
+  '<section class="c12"><h2>Signals</h2><div class="tw"><table><thead><tr><th>Date</th><th>Code</th><th>What happened</th><th>Age</th><th>Points</th></tr></thead><tbody>'+
+   sigs.map(function(x){var used=s.counted[x.s.id];return '<tr><td class="num small">'+dateOf(x.s.ago)+'</td><td>'+famPill(x.s.code)+'</td><td>'+esc(x.s.text)+'<br><span class="xs muted">'+esc(CODES[x.s.code].name)+'</span></td><td class="small">'+x.r.label+'</td><td class="num">'+(used?n1(x.r.p):'<span class="muted">0.0</span>')+'</td></tr>';}).join('')+
+  '</tbody></table></div></section>'+
+  (ins.length?'<section class="c12"><h2>Related insights</h2><div class="cards">'+ins.map(card).join('')+'</div></section>':'')+
+  '</div>';
+}
+function spark(vals,th){
+  var W=320,H=110,p=8,max=Math.max.apply(null,vals.concat([th[0]+2]));
+  function y(v){return H-p-(v/max)*(H-2*p);}
+  var pts=vals.map(function(v,i){return (p+i*(W-2*p)/(vals.length-1)).toFixed(1)+','+y(v).toFixed(1);}).join(' ');
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Score trend, now '+n1(vals[vals.length-1])+'">'+
+   '<line x1="'+p+'" x2="'+(W-p)+'" y1="'+y(th[0])+'" y2="'+y(th[0])+'" stroke="var(--act)" stroke-dasharray="4 4" opacity=".6"/>'+
+   '<line x1="'+p+'" x2="'+(W-p)+'" y1="'+y(th[1])+'" y2="'+y(th[1])+'" stroke="var(--nur)" stroke-dasharray="4 4" opacity=".6"/>'+
+   '<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+}
+
+function vMarket(){
+  var items=MARKET.filter(function(m){return m.ago>=state.asOf;}).sort(function(a,b){return a.ago-b.ago;});
+  return '<p class="note" style="margin:0 0 16px">Market signals add context to every account in the lists they touch, capped at '+RULES.marketCap+' points per account.</p><div class="cards">'+items.map(function(m){var age=m.ago-state.asOf;return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px">'+famPill(m.code)+'<span class="xs muted">'+dateOf(m.ago)+' . '+bracket(age)[2]+'</span></div><h3>'+esc(m.title)+'</h3><span class="small muted">'+esc(CODES[m.code].name)+' . applies to '+m.lists.join(', ')+'</span></article>';}).join('')+'</div>';
+}
+function card(i){
+  var accs=i.accounts.map(function(id){return '<a href="#" data-acc="'+id+'">'+esc(accById(id).name)+'</a>';}).join(', ');
+  return '<article class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill s-'+i.stance+'">'+i.stance+'</span><span class="xs muted">'+esc(i.type)+' . '+dateOf(i.ago)+'</span></div><h3>'+esc(i.title)+'</h3><p style="margin:0" class="body">'+esc(i.why)+'</p>'+
+   '<div class="steps">'+(i.sales?'<div class="step"><b>Sales</b>'+esc(i.sales)+'</div>':'')+(i.marketing?'<div class="step"><b>Marketing</b>'+esc(i.marketing)+'</div>':'')+'</div>'+
+   (accs?'<span class="small muted">Accounts: '+accs+'</span>':'')+'</article>';
+}
+function vInsights(){
+  var items=INSIGHTS.filter(function(i){return i.ago>=state.asOf;});
+  return '<div class="cards">'+items.map(card).join('')+'</div>';
+}
+
+/* ---------- weekly Slack digest ---------- */
+function digest(C){
+  var mk=MARKET.filter(function(m){var a=m.ago-state.asOf;return a>=0&&a<=14;}).sort(function(a,b){return a.ago-b.ago;});
+  var hot=C.filter(function(r){return r.s.tier==='Act now';}).sort(function(x,y){return y.s.total-x.s.total;});
+  var warm=C.filter(function(r){return r.change>.5&&r.s.tier!=='Act now';}).sort(function(x,y){return y.change-x.change;}).slice(0,4);
+  var ins=INSIGHTS.filter(function(i){var a=i.ago-state.asOf;return a>=0&&a<=14;});
+  return {mk:mk,hot:hot,warm:warm,ins:ins};
+}
+function digestText(d){
+  var L=[];
+  L.push('*Weekly signal digest* ('+dateOf(state.asOf)+')');
+  L.push('');
+  L.push('*Market trends to watch*');
+  (d.mk.length?d.mk:[{title:'Nothing new this week'}]).forEach(function(m){L.push('• '+m.title);});
+  L.push('');
+  L.push('*Hot accounts: act now*');
+  (d.hot.length?d.hot:[]).forEach(function(r){var t=topSignal(r.acc.id,state.asOf);L.push('• '+r.acc.name+' ('+r.acc.list+', '+n1(r.s.total)+'): '+(t?t.text:''));});
+  if(!d.hot.length)L.push('• None this week');
+  L.push('');
+  L.push('*Warming up*');
+  (d.warm.length?d.warm:[]).forEach(function(r){L.push('• '+r.acc.name+' '+signed(r.change)+' this week, now '+r.s.tier);});
+  if(!d.warm.length)L.push('• No big risers this week');
+  L.push('');
+  L.push('*Insights and next steps*');
+  d.ins.forEach(function(i){L.push('• '+i.stance+': '+i.title);if(i.sales)L.push('   Sales: '+i.sales);if(i.marketing)L.push('   Marketing: '+i.marketing);});
+  if(!d.ins.length)L.push('• No new insights');
+  L.push('');
+  L.push('Full detail and scores: <link to the platform>');
+  return L.join('\n');
+}
+function vSlack(C){
+  var d=digest(C);
+  function li(arr,f,empty){return arr.length?'<ul>'+arr.map(f).join('')+'</ul>':'<p class="muted small" style="margin:0">'+empty+'</p>';}
+  return '<p class="note" style="margin:0 0 16px;max-width:760px">Every week the platform turns its own data into this summary and posts it to a Slack channel. Most people never open the platform: the digest tells them what changed and what to do. The platform is there for anyone who wants the detail.</p>'+
+  '<div class="slack"><div class="hd"><div class="av">S</div><div><b>Signal Bot</b> <span class="xs muted">APP . Monday 9:00</span><br><span class="small muted">#gtm-signals</span></div></div><div class="bd">'+
+   '<h4>Weekly signal digest</h4>'+
+   '<h4>Market trends to watch</h4>'+li(d.mk,function(m){return '<li>'+esc(m.title)+'</li>';},'Nothing new this week.')+
+   '<h4>Hot accounts: act now</h4>'+li(d.hot,function(r){var t=topSignal(r.acc.id,state.asOf);return '<li><b>'+esc(r.acc.name)+'</b> <span class="muted">('+r.acc.list+', '+n1(r.s.total)+')</span>: '+esc(t?t.text:'')+'</li>';},'None this week.')+
+   '<h4>Warming up</h4>'+li(d.warm,function(r){return '<li><b>'+esc(r.acc.name)+'</b> <span class="up">'+signed(r.change)+'</span> this week, now '+r.s.tier+'</li>';},'No big risers this week.')+
+   '<h4>Insights and next steps</h4>'+li(d.ins,function(i){return '<li><b>'+i.stance+':</b> '+esc(i.title)+(i.sales?'<br><span class="small">Sales: '+esc(i.sales)+'</span>':'')+(i.marketing?'<br><span class="small">Marketing: '+esc(i.marketing)+'</span>':'')+'</li>';},'No new insights.')+
+   '<p class="small" style="margin:16px 0 0"><a href="#" data-view="dashboard">Open the Signal Platform</a> for full scores and reasons.</p>'+
+  '</div></div>'+
+  '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" id="copy">Copy as Slack text</button></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('asofLbl').textContent=state.asOf===0?'today':state.asOf+' days ago ('+dateOf(state.asOf)+')';
+  var cur=state.view==='account'?'rankings':state.view;
+  document.getElementById('tabs').innerHTML=VIEWS.map(function(v){return '<button data-view="'+v[0]+'"'+(cur===v[0]?' aria-current="page"':'')+'>'+v[1]+'</button>';}).join('');
+  var C=computeAll(state.asOf), html='';
+  if(state.view==='how')html=vHow();
+  else if(state.view==='dashboard')html=vDashboard(C);
+  else if(state.view==='rankings')html=vRankings(C);
+  else if(state.view==='account')html=vAccount();
+  else if(state.view==='market')html=vMarket();
+  else if(state.view==='insights')html=vInsights();
+  else if(state.view==='slack')html=vSlack(C);
+  document.getElementById('view').innerHTML=html;
+  var cp=document.getElementById('copy');
+  if(cp)cp.onclick=function(){copy(digestText(digest(C)));};
+}
+function copy(t){
+  function done(){var x=document.createElement('div');x.className='toast';x.textContent='Copied';document.body.appendChild(x);setTimeout(function(){x.remove();},1600);}
+  try{navigator.clipboard.writeText(t).then(done,fallback);}catch(e){fallback();}
+  function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-view],[data-acc],[data-list]'); if(!el)return;
+  e.preventDefault();
+  if(el.dataset.acc){state.acc=el.dataset.acc;state.view='account';state.list=accById(el.dataset.acc).list;}
+  else if(el.dataset.list){state.list=el.dataset.list;}
+  else state.view=el.dataset.view;
+  render(); if(!el.dataset.list)window.scrollTo(0,0);
+});
+document.getElementById('asof').addEventListener('input',function(e){state.asOf=+e.target.value;render();});
+render();
+})();
+</script>
+</body>
+</html>

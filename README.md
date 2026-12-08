@@ -2,7 +2,7 @@
 
 Finds the accounts that are warming up, explains why, and tells Sales and Marketing what to do next.
 
-**[Try the interactive demo](https://YOUR-USERNAME.github.io/signal-platform/](https://rubywwww.github.io/GTM-signal-platform/)** (fictional data)
+**[Try the interactive demo](https://rubywwww.github.io/GTM-signal-platform/)** (fictional data)
 
 ![Demo walkthrough](demo.gif)
 

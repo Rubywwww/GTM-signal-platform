@@ -49,6 +49,15 @@ flowchart LR
 - **Fresh trigger.** A strong signal in the last 7 days moves an account straight to Act now.
 - **Per-list tiers.** Fintech, banks, insurers and audit firms each have their own thresholds, because a bank needs more evidence than a fintech.
 
+## What's in the platform
+
+- **Dashboard**: what drives the top scores, biggest moves, latest signals, a heatmap of where activity is building, new areas to explore and competitor moves
+- **Rankings**: every list ranked, with the latest signal and a suggested next step
+- **Accounts**: each account's score breakdown, signals, score history with reasons, and any competitor in place
+- **Competitors**: what each rival does, where they are seen and their latest moves
+- **Market**: regulation, surveys and trends, by priority
+- **Insights**: Opportunity, Threat or Watch, with next steps for Sales and Marketing
+
 ## The weekly Slack digest
 
 Every week the platform summarises itself into four sections:
